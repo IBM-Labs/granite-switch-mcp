@@ -1,0 +1,62 @@
+# Copyright IBM Corp. 2026
+#
+# SPDX-License-Identifier: Apache-2.0
+
+[project]
+name = "granite-switch-mcp"
+dynamic = ["version"]
+description = "MCP server that exposes the Granite Switch RAG checks as tools, for any OpenAI compatible Granite Switch endpoint"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+authors = [{ name = "Khoi-Nguyen Tran", email = "kndtran@ibm.com" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: Apache Software License",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "fastapi>=0.165.1",
+    "httpx>=0.29.0",
+    "huggingface-hub>=2.5.0",
+    "mcp>=2,<3",
+    "mellea[switch]==0.9.0",
+    "pydantic-settings>=2.16.4",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
+    "uvicorn>=0.55.0",
+]
+
+[project.scripts]
+granite-switch-mcp = "granite_switch_mcp.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.14",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "VERSION"
+pattern = "(?P<version>.+)"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/granite_switch_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]  # long lines are left to judgment

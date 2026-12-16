@@ -1,0 +1,499 @@
+<!doctype html>
+<!-- Copyright IBM Corp. 2026. SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Granite Switch MCP</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #161a20; --muted: #5a6270; --line: #d9dde4;
+  --accent: #0f62fe; --accent-fg: #ffffff; --soft: #eef2fb; --code: #f1f3f6;
+  --good: #1f7a3a; --warn: #8a5a00; --bad: #b3261e; --info: #6929c4;
+  --good-bg: #e6f4ea; --warn-bg: #fdf3dc; --bad-bg: #fbe9e7; --info-bg: #f1ebfb;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151a; --panel: #1a1e25; --fg: #e7eaef; --muted: #9aa3b2; --line: #2c323c;
+  --accent: #78a9ff; --accent-fg: #0b1220; --soft: #1d2533; --code: #20252e;
+  --good: #6fdc8c; --warn: #f1c21b; --bad: #ff8389; --info: #be95ff;
+  --good-bg: #16301f; --warn-bg: #33290d; --bad-bg: #3a1a1c; --info-bg: #271d3d; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12151a; --panel: #1a1e25; --fg: #e7eaef; --muted: #9aa3b2; --line: #2c323c;
+  --accent: #78a9ff; --accent-fg: #0b1220; --soft: #1d2533; --code: #20252e;
+  --good: #6fdc8c; --warn: #f1c21b; --bad: #ff8389; --info: #be95ff;
+  --good-bg: #16301f; --warn-bg: #33290d; --bad-bg: #3a1a1c; --info-bg: #271d3d; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.5 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+code, pre, textarea.mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 20px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 10px; }
+.sub { color: var(--muted); margin: 4px 0 0; max-width: 70ch; }
+.status { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--good); } .dot.bad { background: var(--bad); }
+.grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+section.card > *, [id^=tab-] > * { min-width: 0; }
+label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+label span.hint { font-weight: 400; color: var(--muted); }
+input[type=text], input[type=password], select, textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--fg); font: inherit; }
+textarea { resize: vertical; min-height: 70px; }
+textarea.mono { min-height: 96px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.row > * { flex: 1 1 180px; min-width: 0; }
+.doc { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+@media (max-width: 520px) { .doc { grid-template-columns: minmax(0, 1fr) auto; } .doc textarea { grid-column: 1 / -1; } }
+button { font: inherit; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.tools button { text-align: left; display: grid; gap: 2px; }
+.tools button small { font-weight: 400; opacity: 0.85; font-size: 12px; }
+.check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+.result { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; display: grid; gap: 8px; }
+.result.error { border-color: var(--bad); }
+.result.good { border-color: var(--good); } .result.warn { border-color: var(--warn); }
+.result.bad { border-color: var(--bad); } .result.info { border-color: var(--info); }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: var(--soft); color: var(--muted); }
+.badge.good { background: var(--good-bg); color: var(--good); } .badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); } .badge.info { background: var(--info-bg); color: var(--info); }
+.result.good .next { background: var(--good-bg); } .result.warn .next { background: var(--warn-bg); }
+.result.bad .next { background: var(--bad-bg); } .result.info .next { background: var(--info-bg); }
+.sent .label { font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 0.04em; }
+.sent .faithful .label { color: var(--good); } .sent .partial .label { color: var(--warn); } .sent .unfaithful .label { color: var(--bad); }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 12px; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; background: var(--info-bg); color: var(--info); }
+#tab-connect pre, #tab-adapters pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+#results, .result, .result > * { min-width: 0; }
+.result pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+table.models { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.models th, table.models td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.models td .chip { margin: 0 4px 4px 0; }
+table.models td:last-child { min-width: 110px; }
+table.models td:first-child .muted { overflow-wrap: anywhere; }
+.chip.off { background: var(--code); color: var(--muted); text-decoration: line-through; }
+.result h3 { margin: 0; font-size: 15px; }
+.verdict { font-size: 16px; font-weight: 600; }
+.next { background: var(--soft); border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+pre { background: var(--code); border-radius: 6px; padding: 10px; overflow-x: auto; margin: 0; max-height: 360px; }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.sent { display: grid; gap: 4px; font-size: 14px; }
+.sent div { padding: 4px 8px; border-radius: 4px; background: var(--code); }
+.sent .faithful { border-left: 3px solid var(--good); }
+.sent .partial { border-left: 3px solid var(--warn); }
+.sent .unfaithful { border-left: 3px solid var(--bad); }
+.muted { color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs button[aria-selected=true] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+a { color: var(--accent); }
+.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.example { text-align: left; display: grid; gap: 6px; align-content: start; grid-template-rows: auto 1fr auto; padding: 12px 14px; border-radius: 10px; background: var(--panel); }
+.example strong { font-size: 15px; }
+.example span { color: var(--muted); font-size: 13px; }
+.example em { font-style: normal; color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.notice { background: var(--soft); border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Granite Switch MCP</h1>
+      <p class="sub">Run the Granite Switch RAG checks on a conversation, its retrieved documents and a draft answer. The same tools are served to MCP clients at <code>/mcp</code>.</p>
+    </div>
+    <div class="status"><span class="dot" id="dot"></span><span id="status">Checking server</span></div>
+  </header>
+
+  <section aria-label="Examples" style="display:grid;gap:10px">
+    <h2 style="margin:0">Try an example</h2>
+    <div class="examples" id="examples"></div>
+    <div class="notice" id="example-notice" hidden></div>
+  </section>
+
+  <div class="grid">
+    <section class="card" aria-label="Inputs">
+      <h2>Inputs</h2>
+      <div class="row">
+        <label id="token-field" hidden>Server token <span class="hint">sent as Authorization: Bearer</span>
+          <input type="password" id="token" autocomplete="off" placeholder="MCP_AUTH_TOKEN"></label>
+        <label>Model <select id="model"></select></label>
+      </div>
+      <label>Conversation <span class="hint">one turn per line, as <code>user:</code> or <code>assistant:</code>; the last line is the user's question</span>
+        <textarea id="conversation" class="mono" spellcheck="false"></textarea></label>
+      <div>
+        <div class="row" style="align-items:center;margin-bottom:6px">
+          <strong style="font-size:13px">Documents</strong>
+          <span class="muted" style="flex:3 1 200px">needed by every check except rewrite; optional for clarify</span>
+          <button type="button" id="add-doc" style="flex:0 0 auto">Add document</button>
+        </div>
+        <div id="docs" style="display:grid;gap:8px"></div>
+      </div>
+      <label>Response <span class="hint">the draft answer, for hallucination and citation checks</span>
+        <textarea id="response"></textarea></label>
+      <div class="row" style="align-items:center">
+        <label class="check"><input type="checkbox" id="include-request" checked> Include the request sent to Switch</label>
+        <button type="button" id="clear" style="flex:0 0 auto">Clear</button>
+      </div>
+      <h2 style="margin-top:6px">Run a check</h2>
+      <div class="tools" id="tools"></div>
+    </section>
+
+    <section class="card" aria-label="Results">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="results">Results</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="connect">Connect a client</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="adapters">Adapters</button>
+      </div>
+      <div id="tab-results"><div id="results" style="display:grid;gap:16px"><p class="muted">Results appear here, newest first.</p></div></div>
+      <div id="tab-connect" hidden>
+        <p class="muted">Streamable HTTP endpoint:</p>
+        <pre id="mcp-url"></pre>
+        <p class="muted">Claude Code:</p>
+        <pre id="snippet-claude"></pre>
+        <p class="muted">A generic MCP client configuration:</p>
+        <pre id="snippet-json"></pre>
+        <p class="muted">The Adapters tab checks each endpoint at most once a minute. Pick a model per session with the <code>X-Switch-Model</code> header, or per call with the <code>model</code> argument. See <a href="/docs">/docs</a> for the REST API.</p>
+      </div>
+      <div id="tab-adapters" hidden><div style="overflow-x:auto"><table class="models" id="models-table"></table></div><details style="margin-top:10px"><summary>Raw /adapters</summary><pre id="adapters">Loading</pre></details></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const TOOLS = [
+    { name: "clarify_query", label: "Clarify query", hint: "Is the question ambiguous?", needs: [] },
+    { name: "rewrite_query", label: "Rewrite query", hint: "A standalone query for retrieval", needs: [] },
+    { name: "check_answerability", label: "Check answerability", hint: "Do the documents answer it?", needs: ["documents"] },
+    { name: "detect_hallucination", label: "Detect hallucination", hint: "Is each sentence supported?", needs: ["documents", "response"] },
+    { name: "generate_citations", label: "Generate citations", hint: "Which document backs each claim?", needs: ["documents", "response"] },
+  ];
+  const DMV_DOCS = [
+    { doc_id: "california-dmv", text: "California DMV: You can renew your driver's license online, by mail or at a DMV field office. Most drivers receive a renewal notice about 60 days before the license expires." },
+    { doc_id: "new-york-dmv", text: "New York DMV: Most drivers can renew a license online up to one year before it expires. A vision test is required, and it can be done at an approved provider or at a DMV office." },
+  ];
+  const PLANET_DOCS = [
+    { doc_id: "venus", text: "Venus has a thick atmosphere made mostly of carbon dioxide, with a surface pressure about 90 times that of Earth." },
+    { doc_id: "mars", text: "Mars has a thin atmosphere, mostly carbon dioxide, with a surface pressure less than 1 percent of Earth's." },
+    { doc_id: "mercury", text: "Mercury has almost no atmosphere. It has only a very thin exosphere made of atoms blasted off its surface by the solar wind." },
+  ];
+  const EXAMPLES = [
+    { title: "When did the war end?", blurb: "No war is named. Ask which one before retrieving anything.",
+      runs: ["clarify_query"], conversation: "user: when did the war end?", documents: [], response: "" },
+    { title: "Renewing a license at the DMV", blurb: "The rules depend on the state, and the documents cover two. Ask which state.",
+      runs: ["clarify_query"], conversation: "user: What do I need to renew my license at the DMV?", documents: DMV_DOCS, response: "" },
+    { title: "Azure revenue in fiscal 2023", blurb: "The documents give Microsoft Cloud totals and a growth rate, not Azure revenue. Decline instead of guessing.",
+      runs: ["check_answerability"], conversation: "user: What was Microsoft Azure's revenue in fiscal year 2023?",
+      documents: [
+        { doc_id: "msft-fy2023-cloud", text: "In fiscal year 2023, Microsoft Cloud revenue was $111.6 billion, up 22 percent from the prior year." },
+        { doc_id: "msft-fy2023-q4", text: "In the fourth quarter of fiscal year 2023, revenue in Intelligent Cloud, the segment that includes Azure and other cloud services, was $24.0 billion. Azure and other cloud services revenue grew 26 percent." },
+      ], response: "" },
+    { title: "Do other plates have atmospheres?", blurb: "A typo for planets in a follow up. Rewrite the query, then catch the false claim in the draft and cite the rest.",
+      runs: ["rewrite_query", "detect_hallucination", "generate_citations"],
+      conversation: "user: What is Earth's atmosphere made of?\nassistant: Mostly nitrogen, about 78 percent, and oxygen, about 21 percent, with small amounts of argon and carbon dioxide.\nuser: do you think other plates also have atmosphere?",
+      documents: PLANET_DOCS,
+      response: "Yes. Venus has a thick carbon dioxide atmosphere, and Mars has a thin one. Mercury also has a dense atmosphere of nitrogen." },
+    { title: "The best disability benefits?", blurb: "After two grounded turns, the user asks for a comparison no document supports.",
+      runs: ["check_answerability"],
+      conversation: "user: I want to apply for disability benefits.\nassistant: Which program do you mean: Social Security disability, VA disability compensation, or California State Disability Insurance?\nuser: California disability insurance.\nassistant: You can apply for California State Disability Insurance online with SDI Online, or by mail with form DE 2501.\nuser: Does California have the best disability benefits?",
+      documents: [{ doc_id: "california-sdi", text: "California State Disability Insurance (SDI) provides partial wage replacement to eligible workers who cannot work because of a non work related illness, injury or pregnancy. You can file a claim online with SDI Online, or by mail with form DE 2501." }],
+      response: "" },
+  ];
+  let ready = false, adapters = null;
+
+  // The token lives only for this tab (sessionStorage); the model choice is remembered (localStorage).
+  const keep = (area) => ({ get(k) { try { return window[area].getItem(k) || ""; } catch { return ""; } },
+                            set(k, v) { try { window[area].setItem(k, v); } catch {} } });
+  const store = keep("localStorage"), session = keep("sessionStorage");
+
+  function addDoc(doc = { doc_id: "", text: "" }) {
+    const n = $("docs").children.length + 1;
+    const row = document.createElement("div");
+    row.className = "doc";
+    row.innerHTML = '<input type="text" aria-label="Document ID" placeholder="doc ' + n + '"><textarea aria-label="Document text" placeholder="Document text"></textarea><button type="button" aria-label="Remove document">Remove</button>';
+    row.querySelector("input").value = doc.doc_id || "";
+    row.querySelector("textarea").value = doc.text || "";
+    row.querySelector("button").onclick = () => row.remove();
+    $("docs").appendChild(row);
+  }
+
+  function parseConversation(text) {
+    const t = text.trim();
+    if (!t) return null;
+    if (t.startsWith("[")) return JSON.parse(t);
+    const turns = [];
+    for (const raw of t.split("\n")) {
+      const line = raw.trim();
+      if (!line) continue;
+      const m = line.match(/^(user|assistant)\s*:\s*(.*)$/i);
+      if (m) turns.push({ role: m[1].toLowerCase(), content: m[2] });
+      else if (turns.length) turns[turns.length - 1].content += "\n" + line;
+      else turns.push({ role: "user", content: line });
+    }
+    return turns;
+  }
+
+  function documents() {
+    return [...$("docs").children].map((row, i) => ({
+      doc_id: row.querySelector("input").value.trim() || String(i),
+      text: row.querySelector("textarea").value.trim(),
+    })).filter((d) => d.text);
+  }
+
+  function headers() {
+    const h = { "Content-Type": "application/json" };
+    const token = $("token").value.trim();
+    if (token) h["Authorization"] = "Bearer " + token;
+    if ($("model").value) h["X-Switch-Model"] = $("model").value;
+    return h;
+  }
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function headline(tool, r) {
+    switch (tool) {
+      case "clarify_query": return r.is_ambiguous == null ? "No verdict" : r.is_ambiguous ? "Ambiguous: " + (r.clarifying_question || "ask the user to clarify") : "Clear; no clarification needed";
+      case "rewrite_query": return r.rewritten_query == null ? "No rewrite" : (r.changed ? "Rewritten: " : "Unchanged: ") + r.rewritten_query;
+      case "check_answerability": return r.is_answerable == null ? "No verdict" : r.is_answerable ? "Answerable from the documents" : "Not answerable from the documents";
+      case "detect_hallucination": { const c = r.faithfulness_counts || {}; return `${r.num_unfaithful} of ${r.num_sentences} sentences unfaithful (faithful ${c.faithful ?? 0}, partial ${c.partial ?? 0})`; }
+      case "generate_citations": return `${r.num_citations} citation${r.num_citations === 1 ? "" : "s"}` + (r.cited_document_ids?.length ? " from " + r.cited_document_ids.join(", ") : "");
+    }
+    return "";
+  }
+
+  function tone(tool, r) {
+    switch (tool) {
+      case "clarify_query": return r.is_ambiguous == null ? ["", "no verdict"] : r.is_ambiguous ? ["warn", "ambiguous"] : ["good", "clear"];
+      case "rewrite_query": return r.rewritten_query == null ? ["", "no rewrite"] : r.changed ? ["info", "rewritten"] : ["good", "unchanged"];
+      case "check_answerability": return r.is_answerable == null ? ["", "no verdict"] : r.is_answerable ? ["good", "answerable"] : ["bad", "unanswerable"];
+      case "detect_hallucination": { const c = r.faithfulness_counts || {}; return r.num_unfaithful ? ["bad", "unfaithful"] : c.partial ? ["warn", "partial"] : ["good", "faithful"]; }
+      case "generate_citations": return r.num_citations ? ["good", "cited"] : ["warn", "no citations"];
+    }
+    return ["", ""];
+  }
+
+  function detail(tool, r) {
+    if (tool === "detect_hallucination" && Array.isArray(r.assessments)) {
+      return '<div class="sent">' + r.assessments.map((a) => `<div class="${esc(a.faithfulness || "")}"><span class="label">${esc(a.faithfulness || "unknown")}</span> ${esc(a.response_text)}${a.explanation ? '<br><span class="muted">' + esc(a.explanation) + "</span>" : ""}</div>`).join("") + "</div>";
+    }
+    if (tool === "generate_citations" && Array.isArray(r.citations)) {
+      return '<div class="sent">' + r.citations.map((c) => `<div><span class="chip">${esc(c.citation_doc_id || c.doc_id || "")}</span> ${esc(c.response_text || "")}<br><span class="muted">${esc(c.citation_text || "")}</span></div>`).join("") + "</div>";
+    }
+    return "";
+  }
+
+  function show(tool, html, isError, cls) {
+    const el = document.createElement("div");
+    el.className = "result" + (isError ? " error" : cls ? " " + cls : "");
+    el.innerHTML = html;
+    const box = $("results");
+    if (box.firstElementChild && box.firstElementChild.tagName === "P") box.innerHTML = "";
+    const heading = box.firstElementChild && box.firstElementChild.classList.contains("muted") ? box.firstElementChild : null;
+    if (heading) heading.after(el); else box.prepend(el);
+    selectTab("results");
+  }
+
+  let rpcId = 0;
+
+  // A stateless streamable HTTP reply is JSON, or server sent events whose data lines carry JSON-RPC messages.
+  function parseRpc(raw, id) {
+    const t = raw.trim();
+    if (t.startsWith("{")) { try { return JSON.parse(t); } catch { return null; } }
+    let found = null;
+    for (const line of t.split("\n")) {
+      if (!line.startsWith("data:")) continue;
+      try { const m = JSON.parse(line.slice(5)); if (m.id === id) found = m; } catch {}
+    }
+    return found;
+  }
+
+  function adapterOf(request) {
+    const kw = (request && (request.chat_template_kwargs || (request.extra_body || {}).chat_template_kwargs)) || {};
+    return kw.adapter_name || JSON.stringify(request).match(/"adapter_name"\s*:\s*"([^"]+)"/)?.[1] || "unknown";
+  }
+
+  async function run(spec, button) {
+    let conversation;
+    try { conversation = parseConversation($("conversation").value); }
+    catch { return show(spec.name, `<h3>${esc(spec.label)}</h3><div>The conversation is not valid JSON.</div>`, true); }
+    if (!conversation) return show(spec.name, `<h3>${esc(spec.label)}</h3><div>Enter a conversation first.</div>`, true);
+    const body = { conversation, include_request: $("include-request").checked };
+    const docs = documents();
+    if (spec.needs.includes("documents") && !docs.length) return show(spec.name, `<h3>${esc(spec.label)}</h3><div>This check needs at least one document.</div>`, true);
+    if (docs.length && spec.name !== "rewrite_query") body.documents = docs;
+    if (spec.needs.includes("response")) {
+      const response = $("response").value.trim();
+      if (!response) return show(spec.name, `<h3>${esc(spec.label)}</h3><div>This check needs a response.</div>`, true);
+      body.response = response;
+    }
+    button.disabled = true;
+    const started = performance.now();
+    // Every check is a real MCP tool call: the same JSON-RPC message an MCP client sends to /mcp.
+    const message = { jsonrpc: "2.0", id: ++rpcId, method: "tools/call", params: { name: spec.name, arguments: body } };
+    const sent = `<details><summary>MCP request</summary><pre>${esc("POST /mcp\n" + JSON.stringify(message, null, 2))}</pre></details>`;
+    try {
+      const h = headers();
+      h["Accept"] = "application/json, text/event-stream";
+      const res = await fetch("/mcp", { method: "POST", headers: h, body: JSON.stringify(message) });
+      const raw = await res.text();
+      const secs = ((performance.now() - started) / 1000).toFixed(1);
+      const title = (extra) => `<h3>${esc(spec.label)} <span class="muted">${esc(extra)}, ${secs}s</span></h3>`;
+      if (!res.ok) {
+        let msg = raw.slice(0, 300);
+        try { const j = JSON.parse(raw); msg = typeof j.detail === "string" ? j.detail : (j.error && j.error.message) || msg; } catch {}
+        if (res.status === 401) msg = "The server needs a valid token. Enter it in the Server token field.";
+        return show(spec.name, `${title("HTTP " + res.status)}<div>${esc(msg)}</div>${sent}`, true);
+      }
+      const reply = parseRpc(raw, message.id);
+      const received = `<details><summary>MCP response</summary><pre>${esc(JSON.stringify(reply, null, 2))}</pre></details>`;
+      if (!reply) return show(spec.name, `${title("no reply")}<div>The server sent no JSON-RPC reply.</div>${sent}`, true);
+      if (reply.error) return show(spec.name, `${title("JSON-RPC error " + reply.error.code)}<div>${esc(reply.error.message)}</div>${sent}${received}`, true);
+      const result = reply.result || {};
+      const text = (result.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
+      if (result.isError || !result.structuredContent) return show(spec.name, `${title("tool error")}<div>${esc(text || "The tool returned an error.")}</div>${sent}${received}`, true);
+      const data = result.structuredContent;
+      const nextMatch = text.match(/^Next step: ([\s\S]*)$/m);
+      const next = nextMatch ? nextMatch[1].trim() : "";
+      const switchReq = data.request ? `<details><summary>Switch request <span class="muted">(adapter ${esc(adapterOf(data.request))})</span></summary><pre>${esc(JSON.stringify(data.request, null, 2))}</pre></details>` : "";
+      const [cls, word] = tone(spec.name, data);
+      show(spec.name, `${title(data.model || "")}
+        <div><span class="badge ${cls}">${esc(word)}</span></div>
+        <div class="verdict">${esc(headline(spec.name, data))}</div>
+        ${data.summary ? `<div>${esc(data.summary)}</div>` : ""}
+        ${next ? `<div class="next"><strong>Next step:</strong> ${esc(next)}</div>` : ""}
+        ${detail(spec.name, data)}
+        ${sent}${received}${switchReq}`, false, cls);
+    } catch (err) {
+      show(spec.name, `<h3>${esc(spec.label)}</h3><div>The request failed: ${esc(err.message)}</div>${sent}`, true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function loadExample(ex) {
+    $("conversation").value = ex.conversation;
+    $("docs").innerHTML = "";
+    (ex.documents.length ? ex.documents : [{ doc_id: "", text: "" }]).forEach(addDoc);
+    $("response").value = ex.response;
+  }
+
+  async function tryExample(ex) {
+    loadExample(ex);
+    const notice = $("example-notice");
+    notice.hidden = true;
+    if (!$("token-field").hidden && !$("token").value.trim()) {
+      notice.textContent = "The example is loaded. This server needs a token: enter it in the Server token field, then click the example again.";
+      notice.hidden = false;
+      $("token").focus();
+      return;
+    }
+    if (!ready) {
+      notice.textContent = "The example is loaded, but the server is not ready yet.";
+      notice.hidden = false;
+      return;
+    }
+    $("results").innerHTML = `<div class="muted">Example: <strong>${esc(ex.title)}</strong>, running ${ex.runs.length} check${ex.runs.length === 1 ? "" : "s"}</div>`;
+    for (const name of ex.runs) {
+      const spec = TOOLS.find((t) => t.name === name);
+      const button = [...$("tools").children][TOOLS.indexOf(spec)];
+      if (button && !button.disabled) await run(spec, button);
+    }
+  }
+
+  function renderTools() {
+    const model = adapters?.models?.find((m) => m.name === $("model").value) || adapters?.models?.find((m) => m.default);
+    $("tools").innerHTML = "";
+    for (const spec of TOOLS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "primary";
+      b.innerHTML = `${esc(spec.label)}<small>${esc(spec.hint)}</small>`;
+      const enabled = !model || (model.tools || []).some((t) => t.tool === spec.name && t.enabled);
+      b.disabled = !ready || !enabled;
+      if (!enabled) b.title = "This model has no adapter for this check";
+      b.onclick = () => run(spec, b);
+      $("tools").appendChild(b);
+    }
+  }
+
+  function selectTab(name) {
+    for (const t of document.querySelectorAll("[data-tab]")) t.setAttribute("aria-selected", String(t.dataset.tab === name));
+    for (const id of ["results", "connect", "adapters"]) $("tab-" + id).hidden = id !== name;
+  }
+
+  function renderConnect(auth) {
+    const url = location.origin + "/mcp";
+    $("mcp-url").textContent = url;
+    const header = auth?.server_token ? ' \\\n  --header "Authorization: Bearer $MCP_AUTH_TOKEN"' : "";
+    $("snippet-claude").textContent = `claude mcp add --transport http granite-switch ${url}${header}`;
+    const cfg = { mcpServers: { "granite-switch": { type: "http", url } } };
+    if (auth?.server_token) cfg.mcpServers["granite-switch"].headers = { Authorization: "Bearer <MCP_AUTH_TOKEN>" };
+    $("snippet-json").textContent = JSON.stringify(cfg, null, 2);
+  }
+
+  async function init() {
+    for (const t of document.querySelectorAll("[data-tab]")) t.onclick = () => selectTab(t.dataset.tab);
+    $("add-doc").onclick = () => addDoc();
+    for (const ex of EXAMPLES) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "example";
+      b.innerHTML = `<strong>${esc(ex.title)}</strong><span>${esc(ex.blurb)}</span><em>Runs ${esc(ex.runs.map((n) => TOOLS.find((t) => t.name === n).label.toLowerCase()).join(" and "))}</em>`;
+      b.onclick = () => tryExample(ex);
+      $("examples").appendChild(b);
+    }
+    $("clear").onclick = () => { $("conversation").value = ""; $("docs").innerHTML = ""; addDoc(); $("response").value = ""; };
+    $("token").value = session.get("gsmcp.token");
+    $("token").onchange = () => session.set("gsmcp.token", $("token").value.trim());
+    $("model").onchange = () => { store.set("gsmcp.model", $("model").value); renderTools(); };
+    addDoc();
+    renderTools();
+
+    const [health, auth, ad] = await Promise.all(["/health", "/auth", "/adapters"].map((p) =>
+      fetch(p).then(async (r) => ({ ok: r.ok, body: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, body: {} }))));
+    ready = health.ok;
+    $("dot").className = "dot " + (health.ok ? "ok" : "bad");
+    $("status").textContent = health.ok
+      ? `Ready, version ${health.body.version || "?"}`
+      : "Not ready" + (health.body.problems ? ": " + health.body.problems.join("; ") : "");
+    $("token-field").hidden = !auth.body.server_token;
+    renderConnect(auth.body);
+    adapters = ad.body;
+    $("adapters").textContent = JSON.stringify(ad.body, null, 2);
+    const ENDPOINT = { reachable: ["good", "reachable"], key_rejected: ["bad", "key rejected"], unreachable: ["bad", "unreachable"], not_checked: ["", "no endpoint"] };
+    const endpointCell = (e) => {
+      if (!e) return '<span class="badge">unknown</span>';
+      const [cls, word] = ENDPOINT[e.state] || ["", e.state];
+      const extra = [e.latency_ms != null ? e.latency_ms + " ms" : "", e.detail || "", "checked " + new Date(e.checked_at * 1000).toLocaleTimeString()].filter(Boolean).join(", ");
+      return `<span class="badge ${cls}">${esc(word)}</span><br><span class="muted">${esc(extra)}</span>`;
+    };
+    $("models-table").innerHTML = "<tr><th>Model</th><th>Status</th><th>Checks</th></tr>" + (adapters.models || []).map((m) =>
+      `<tr><td><strong>${esc(m.name)}</strong>${m.default ? ' <span class="badge info">default</span>' : ""}<br><span class="muted">${esc(m.model_id)}</span></td>
+       <td><span class="badge ${m.status === "available" ? "good" : "bad"}">${esc(m.status === "available" ? "configured" : m.status.replace("_", " "))}</span>${m.error ? '<br><span class="muted">' + esc(m.error) + "</span>" : ""}<div style="margin-top:6px">${endpointCell(m.endpoint)}</div></td>
+       <td>${(m.tools || []).map((t) => `<span class="chip${t.enabled ? "" : " off"}" title="${esc(t.tool)}${t.enabled ? "" : ": no adapter on this model"}">${esc(t.tool.replace(/^(check|detect|generate)_|_query$/g, ""))}</span>`).join("")}</td></tr>`).join("");
+    const saved = store.get("gsmcp.model");
+    $("model").innerHTML = "";
+    for (const m of adapters.models || []) {
+      const o = document.createElement("option");
+      o.value = m.name;
+      const state = m.status !== "available" ? m.status.replace("_", " ") : m.endpoint && m.endpoint.state !== "reachable" ? (ENDPOINT[m.endpoint.state] || ["", m.endpoint.state])[1] : "";
+      o.textContent = m.name + (m.default ? " (default)" : "") + (state ? ", " + state : "");
+      $("model").appendChild(o);
+      if (m.default && !saved) o.selected = true;
+    }
+    if (saved && [...$("model").options].some((o) => o.value === saved)) $("model").value = saved;
+    renderTools();
+  }
+  init();
+})();
+</script>
+</body>
+</html>

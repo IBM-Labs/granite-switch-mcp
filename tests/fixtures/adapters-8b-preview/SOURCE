@@ -1,0 +1,17 @@
+repo: ibm-granite/granite-switch-4.1-8b-preview
+revision: 8a22410af7cbbfa2cbbd39a3af281ba98c2df846
+files:
+  adapter_index.json: sha256:e9cb5e1120bd3151a7b806fa12ac40ad753d46d29cca9f1a0b87816a253a41b1
+  chat_template.jinja: sha256:095ee0813f3cfbc5050a30f7af29fb415d3105ff1b8ff34cf13a88c5f3fe87e3
+  io_configs/answerability/io.yaml: sha256:aed10008eb907aa2fd3370dbe4eb8d76e09b782dfe203ea74970f3865e3b423b
+  io_configs/citations/io.yaml: sha256:662f25b3b3bcc02ed3ca9b75b76ffcb5da45b1f7a8a699924918f2e5a7b4f145
+  io_configs/context-attribution/io.yaml: sha256:753aa976bae453cb62e642fc1c4fb120273092038dddd0bc61514669e8b6fa38
+  io_configs/factuality-correction/io.yaml: sha256:0b21490f6ef1edc2d56e2a1bd5df50ac7cbf296f759f0de0c4a0b5d39ffd1550
+  io_configs/factuality-detection/io.yaml: sha256:27882d7171be845394629e22a9d54dca9c6de66ee7a03df7d5bc665fa3913ac3
+  io_configs/guardian-core/io.yaml: sha256:189a6fbd6c2560b3589f628724b550cdbb89272c27dbefa26ffdbde12172e685
+  io_configs/hallucination_detection/io.yaml: sha256:b703483f3af8a57efffe6301d8f9e70cb8b3ebddbc3f5b37659414c9b22ce7df
+  io_configs/policy-guardrails/io.yaml: sha256:6bdb2cfc9a1d97753e4ad4f2587bab0f6bbe4ddd1d8a584ae4fb69edc1077659
+  io_configs/query_clarification/io.yaml: sha256:0cdefb663e5466f966d290f0082b78e7075bcbfbd6115e0f67acd15d7f56a0a5
+  io_configs/query_rewrite/io.yaml: sha256:5ae6a073de4d6d15239c154c04be79b346356e591b68900151d4cb132f5127ae
+  io_configs/requirement-check/io.yaml: sha256:8b1d9c818773c29e678b4c0b279d9682c18b0d450be5cfed2ca0c327ef8a1f0b
+  io_configs/uncertainty/io.yaml: sha256:0e3767273c7bc9b860282ca5b97529c33d797136548a7eef39167fcad9bae42e

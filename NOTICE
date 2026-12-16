@@ -1,0 +1,16 @@
+granite-switch-mcp
+Copyright IBM Corp. 2026
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The tool descriptions and the agent guidance (src/granite_switch_mcp/tools/ and
+src/granite_switch_mcp/guidance/) are adapted from IBM's agentic RAG work, also under the
+Apache License, Version 2.0.
+
+tests/fixtures/adapters-8b-preview/ holds copies of the adapter configuration files
+(adapter_index.json, chat_template.jinja and io_configs/) of the Hugging Face model
+ibm-granite/granite-switch-4.1-8b-preview (Apache License, Version 2.0), at the revision
+recorded in its SOURCE file. No model weights are included.
+
+The server calls Granite Switch through Mellea (generative-computing/mellea, Apache License,
+Version 2.0).

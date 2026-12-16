@@ -1,0 +1,128 @@
+{
+  "model_info": {
+    "num_adapters": 12,
+    "base_model": "granite-4.1-8b"
+  },
+  "adapters": [
+    {
+      "adapter_index": 1,
+      "adapter_name": "citations",
+      "technology": "lora",
+      "control_token": {
+        "token": "<|citations|>",
+        "id": 100352
+      },
+      "io_config": "io_configs/citations/io.yaml"
+    },
+    {
+      "adapter_index": 2,
+      "adapter_name": "query_rewrite",
+      "technology": "alora",
+      "control_token": {
+        "token": "<|query_rewrite|>",
+        "id": 100353
+      },
+      "io_config": "io_configs/query_rewrite/io.yaml"
+    },
+    {
+      "adapter_index": 3,
+      "adapter_name": "query_clarification",
+      "technology": "alora",
+      "control_token": {
+        "token": "<|query_clarification|>",
+        "id": 100354
+      },
+      "io_config": "io_configs/query_clarification/io.yaml"
+    },
+    {
+      "adapter_index": 4,
+      "adapter_name": "hallucination_detection",
+      "technology": "lora",
+      "control_token": {
+        "token": "<|hallucination_detection|>",
+        "id": 100355
+      },
+      "io_config": "io_configs/hallucination_detection/io.yaml"
+    },
+    {
+      "adapter_index": 5,
+      "adapter_name": "answerability",
+      "technology": "alora",
+      "control_token": {
+        "token": "<|answerability|>",
+        "id": 100356
+      },
+      "io_config": "io_configs/answerability/io.yaml"
+    },
+    {
+      "adapter_index": 6,
+      "adapter_name": "factuality-detection",
+      "technology": "alora",
+      "control_token": {
+        "token": "<|factuality-detection|>",
+        "id": 100357
+      },
+      "io_config": "io_configs/factuality-detection/io.yaml"
+    },
+    {
+      "adapter_index": 7,
+      "adapter_name": "policy-guardrails",
+      "technology": "alora",
+      "control_token": {
+        "token": "<|policy-guardrails|>",
+        "id": 100358
+      },
+      "io_config": "io_configs/policy-guardrails/io.yaml"
+    },
+    {
+      "adapter_index": 8,
+      "adapter_name": "factuality-correction",
+      "technology": "alora",
+      "control_token": {
+        "token": "<|factuality-correction|>",
+        "id": 100359
+      },
+      "io_config": "io_configs/factuality-correction/io.yaml"
+    },
+    {
+      "adapter_index": 9,
+      "adapter_name": "guardian-core",
+      "technology": "alora",
+      "control_token": {
+        "token": "<|guardian-core|>",
+        "id": 100360
+      },
+      "io_config": "io_configs/guardian-core/io.yaml"
+    },
+    {
+      "adapter_index": 10,
+      "adapter_name": "uncertainty",
+      "technology": "alora",
+      "control_token": {
+        "token": "<|uncertainty|>",
+        "id": 100361
+      },
+      "io_config": "io_configs/uncertainty/io.yaml"
+    },
+    {
+      "adapter_index": 11,
+      "adapter_name": "requirement-check",
+      "technology": "alora",
+      "control_token": {
+        "token": "<|requirement-check|>",
+        "id": 100362
+      },
+      "io_config": "io_configs/requirement-check/io.yaml"
+    },
+    {
+      "adapter_index": 12,
+      "adapter_name": "context-attribution",
+      "technology": "lora",
+      "control_token": {
+        "token": "<|context-attribution|>",
+        "id": 100363
+      },
+      "io_config": "io_configs/context-attribution/io.yaml"
+    }
+  ]
+}

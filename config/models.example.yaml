@@ -1,0 +1,38 @@
+# Copyright IBM Corp. 2026
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Several Granite Switch models behind one MCP server.
+#
+# Point SWITCH_MODELS_FILE at a copy of this file. Each entry is one model a
+# caller can pick with the tool's `model` argument or the `X-Switch-Model`
+# header. The entry whose name or model_id matches SWITCH_MODEL is the default,
+# and SWITCH_BASE_URL, SWITCH_API_KEY and SWITCH_HEADERS fill in whatever it
+# leaves out. Keys never go in this file: name an environment variable instead.
+#
+# Fields:
+#   name             short name used by callers
+#   model_id         the model name the endpoint serves
+#   base_url         the OpenAI compatible endpoint (or base_url_env: a variable holding it)
+#   adapter_source   a Hugging Face repo or a local directory with adapter_index.json
+#                    and io_configs/ (defaults to model_id)
+#   adapter_revision pin the Hub revision (optional)
+#   api_key_env      environment variable holding the endpoint key (optional)
+#   headers          extra request headers (optional; no keys here)
+#   headers_env      environment variable holding extra headers as JSON, for
+#                    a key sent in a custom header (optional)
+#   note             shown in /adapters (optional)
+
+models:
+  # The default (SWITCH_MODEL): its endpoint and key come from the environment.
+  - name: 8b-preview
+    model_id: ibm-granite/granite-switch-4.1-8b-preview
+
+  - name: 3b-preview
+    model_id: ibm-granite/granite-switch-4.1-3b-preview
+    base_url: http://localhost:8001/v1
+
+  - name: 30b-preview
+    model_id: ibm-granite/granite-switch-4.1-30b-preview
+    base_url_env: SWITCH_30B_BASE_URL
+    api_key_env: SWITCH_30B_API_KEY
