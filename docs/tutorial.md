@@ -69,12 +69,16 @@ yourself with vLLM (a GPU is required), follow the model card:
 ```bash
 git clone https://github.com/generative-computing/granite-switch.git
 cd granite-switch
-pip install -e ".[vllm]"          # vLLM >= 0.19.1, < 0.21.0
+pip install -e ".[vllm]"          # vLLM >= 0.26.0, < 0.33.0
 
 python -m vllm.entrypoints.openai.api_server \
   --model ibm-granite/granite-switch-4.1-8b-preview \
   --port 8000
 ```
+
+The supported vLLM range is set by the `vllm` extra in granite-switch's
+`pyproject.toml` and changes with new releases; the model card may show an
+older range. This server was tested against vLLM 0.32.0 on one H100 80GB GPU.
 
 Check that the adapter selector reaches the model. This asks the
 answerability adapter, which answers `answerable` or `unanswerable`:
