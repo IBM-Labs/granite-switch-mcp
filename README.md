@@ -6,6 +6,11 @@ An [MCP](https://modelcontextprotocol.io) server that turns a
 [Granite Switch](https://huggingface.co/ibm-granite/granite-switch-4.1-8b-preview)
 endpoint into RAG check tools for any agent, with a web page for trying them.
 
+**Bring your own retrieval.** This server has no documents and does no search.
+Your agent retrieves with its own tool (a vector store, a search API, a
+database) and passes the documents to each check. See
+[Bring your own retrieval](docs/tutorial.md#bring-your-own-retrieval).
+
 | Tool | What it checks |
 |---|---|
 | `clarify_query` | whether the user's question is too ambiguous to answer, and what to ask |
@@ -15,8 +20,7 @@ endpoint into RAG check tools for any agent, with a web page for trying them.
 | `generate_citations` | which document passage backs each sentence |
 
 The server wraps any OpenAI compatible endpoint that serves a Granite Switch
-model (vLLM or a hosted endpoint). It holds no documents: your agent
-retrieves with its own tool and passes the documents to the checks.
+model (vLLM or a hosted endpoint).
 
 ## Quick start
 
