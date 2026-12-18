@@ -22,6 +22,10 @@ database) and passes the documents to each check. See
 The server wraps any OpenAI compatible endpoint that serves a Granite Switch
 model (vLLM or a hosted endpoint).
 
+This is an IBM Labs project: it is experimental and provided as is, without
+warranties or guarantees. See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Quick start
 
 ```bash
